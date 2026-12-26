@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ChurnGuard - Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body data-page="guide">
+  <div class="app">
+    <aside class="sidebar" id="sidebar-root" aria-label="Primary navigation"></aside>
+    <main class="main">
+            <section class="view active" id="view-guide" aria-label="About and how to use ChurnGuard">
+        <div class="page-head">
+          <div>
+            <h1>About &amp; how to use ChurnGuard</h1>
+            <p>A plain-English overview of what this project does, who it helps, and how to test every feature.</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn btn-primary" id="guide-start-tour">Launch quick tour</button>
+          </div>
+        </div>
+
+        <div class="guide-hero">
+          <h2>What is the use of this project?</h2>
+          <p>
+            <strong>ChurnGuard estimates whether a paying subscriber is likely to cancel their subscription ("churn").</strong>
+            Keeping an existing customer is usually far cheaper than winning a new one. By looking at four simple signals
+            &mdash; tenure, monthly fee, recent complaints, and inactive days &mdash; a local machine learning model flags
+            unhappy or disengaged accounts early so a team can reach out before renewal.
+          </p>
+        </div>
+
+        <div class="usecase-grid">
+          <div class="usecase-card">
+            <strong>Customer success &amp; SaaS teams</strong>
+            <p>Spot accounts that stopped logging in before renewal and send proactive onboarding or product walkthroughs.</p>
+          </div>
+          <div class="usecase-card">
+            <strong>Support &amp; operations managers</strong>
+            <p>Prioritize escalated tickets for high-fee subscribers with multiple recent complaints instead of handling queues blindly.</p>
+          </div>
+          <div class="usecase-card">
+            <strong>Revenue &amp; retention analysts</strong>
+            <p>Score whole customer lists with Batch CSV to estimate monthly revenue at risk and tune the alert cutoff in Insights.</p>
+          </div>
+        </div>
+
+        <div class="panel-head head-tight">
+          <div>
+            <h2 class="panel-title">How to use this project (step by step)</h2>
+            <p class="panel-sub">Follow these four steps to explore the full workflow.</p>
+          </div>
+        </div>
+
+        <div class="guide-steps">
+          <div class="step-card">
+            <div class="step-head">
+              <span class="step-num">1</span>
+              <h3>Check a single account in Studio</h3>
+            </div>
+            <p>Adjust the four sliders (or click a preset) to see the churn probability gauge, local feature impact bars, what-if sensitivity curve, and suggested retention actions. Click <strong>Pin baseline</strong> to compare two scenarios side by side.</p>
+            <a class="btn btn-sm" href="/">Open Studio</a>
+          </div>
+
+          <div class="step-card">
+            <div class="step-head">
+              <span class="step-num">2</span>
+              <h3>Score multiple customers in Batch CSV</h3>
+            </div>
+            <p>Drop a CSV file with columns <code>months,fee,complaints,inactive</code> or click <strong>Load sample batch (12)</strong> to score up to 500 accounts at once. Filter, sort, inspect any row back in Studio, and export the results CSV.</p>
+            <a class="btn btn-sm" href="/batch">Open Batch CSV</a>
+          </div>
+
+          <div class="step-card">
+            <div class="step-head">
+              <span class="step-num">3</span>
+              <h3>Understand the model in Insights</h3>
+            </div>
+            <p>Inspect accuracy, ROC-AUC, 5-fold cross-validation stability, probability calibration, segment churn rates, and the risk heatmap. Slide the <strong>decision threshold</strong> to balance missed churn vs. false alarms and revenue impact.</p>
+            <a class="btn btn-sm" href="/insights">Open Insights</a>
+          </div>
+
+          <div class="step-card">
+            <div class="step-head">
+              <span class="step-num">4</span>
+              <h3>Track follow-ups in Watchlist</h3>
+            </div>
+            <p>Click <strong>Save to watchlist</strong> inside Studio to keep accounts in your browser storage. Update each account's follow-up status (<code>Open</code>, <code>Contacted</code>, <code>Retained</code>, <code>Churned</code>) and export your list anytime.</p>
+            <a class="btn btn-sm" href="/watchlist">Open Watchlist</a>
+          </div>
+        </div>
+
+        <div class="insights-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Input fields &amp; valid ranges</h2>
+                <p class="panel-sub">Every value must be a whole number inside these bounds.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Field</th>
+                    <th>Range</th>
+                    <th>What it means</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Months subscribed</strong></td>
+                    <td>1 to 72</td>
+                    <td>Total tenure length as a paying customer</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Monthly fee (USD)</strong></td>
+                    <td>$10 to $150</td>
+                    <td>Recurring price billed each month</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Recent complaints</strong></td>
+                    <td>0 to 6</td>
+                    <td>Recent support issues or escalations</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Days inactive</strong></td>
+                    <td>0 to 60</td>
+                    <td>Consecutive days with no account activity</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Quick try examples</h2>
+                <p class="panel-sub">Click any scenario below to open it directly in Studio.</p>
+              </div>
+            </div>
+            <div class="guide-examples">
+              <button type="button" class="btn btn-sm" data-guide-preset="loyal">Loyal (48 mo, $45, 0 tkt, 2 d)</button>
+              <button type="button" class="btn btn-sm" data-guide-preset="sample">Default (12 mo, $55, 2 tkt, 17 d)</button>
+              <button type="button" class="btn btn-sm" data-guide-preset="borderline">Borderline (24 mo, $95, 2 tkt, 30 d)</button>
+              <button type="button" class="btn btn-sm" data-guide-preset="atrisk">At-risk (69 mo, $92, 5 tkt, 52 d)</button>
+              <button type="button" class="btn btn-sm" data-guide-preset="newfrustrated">New &amp; frustrated (4 mo, $120, 4 tkt, 35 d)</button>
+            </div>
+
+            <div class="panel-head head-shortcuts">
+              <h2 class="panel-title">Keyboard shortcuts</h2>
+            </div>
+            <p class="panel-sub shortcuts-line">
+              <span class="kbd">1</span> Studio &nbsp;
+              <span class="kbd">2</span> Batch CSV &nbsp;
+              <span class="kbd">3</span> Insights &nbsp;
+              <span class="kbd">4</span> Watchlist &nbsp;
+              <span class="kbd">5</span> Guide
+            </p>
+          </section>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Important note on scope &amp; data</h2>
+              <p class="panel-sub">Honest limitations to keep in mind when evaluating this demo.</p>
+            </div>
+          </div>
+          <p class="scope-copy">
+            This project runs 100% locally using a 60-tree scikit-learn <code>RandomForestClassifier</code> trained on
+            <strong>800 synthetic teaching examples</strong> in <code>data.json</code>. It requires no external API key,
+            cloud service, or GPU. Because the training data is simulated, the scores demonstrate workflow, modeling,
+            and explainability concepts rather than real-world customer prediction accuracy. For production use, swap
+            in historical customer data, add behavioral usage features, and monitor drift over time.
+          </p>
+        </section>
+      </section>
+      <footer class="site-footer" id="footer-root"></footer>
+    </main>
+  </div>
+  <div id="chrome-root"></div>
+  <script type="module" src="/static/dist/app.min.js"></script>
+</body>
+</html>
