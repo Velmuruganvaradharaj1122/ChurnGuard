@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ChurnGuard - Insights</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body data-page="insights">
+  <div class="app">
+    <aside class="sidebar" id="sidebar-root" aria-label="Primary navigation"></aside>
+    <main class="main">
+            <section class="view active" id="view-insights" aria-label="Model insights">
+        <div class="page-head">
+          <div>
+            <h1>Model insights &amp; evaluation</h1>
+            <p>Held-out test metrics, threshold simulation, calibration, cross-validation, and segment risk breakdown from <code>data.json</code>.</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn" id="export-insights" disabled>Export insights JSON</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid kpi-grid-5">
+          <div class="kpi-card">
+            <div class="kpi-label">Accuracy</div>
+            <div class="kpi-value" id="ins-acc">--</div>
+            <div class="kpi-sub">Overall correct</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">ROC-AUC</div>
+            <div class="kpi-value" id="ins-auc">--</div>
+            <div class="kpi-sub">Ranking separation</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Avg precision</div>
+            <div class="kpi-value" id="ins-ap">--</div>
+            <div class="kpi-sub">PR-curve area</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">F1 score</div>
+            <div class="kpi-value" id="ins-f1">--</div>
+            <div class="kpi-sub" id="ins-pr-sub">At 0.50 cutoff</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Brier score</div>
+            <div class="kpi-value" id="ins-brier">--</div>
+            <div class="kpi-sub">Lower is better</div>
+          </div>
+        </div>
+
+        <div class="findings-grid" id="findings-grid"></div>
+
+        <section class="panel panel-spaced">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Decision threshold simulator</h2>
+              <p class="panel-sub">Tune the probability cutoff used to flag "Higher risk" accounts on the 160-row test split and see live revenue and precision/recall trade-offs.</p>
+            </div>
+            <button type="button" class="btn btn-sm" id="best-f1-btn">Jump to best F1</button>
+          </div>
+
+          <div class="threshold-bar">
+            <div class="threshold-slider-wrap">
+              <div class="threshold-slider-head">
+                <label for="threshold-slider">Classification cutoff</label>
+                <span id="threshold-val">0.50 (50%)</span>
+              </div>
+              <input type="range" id="threshold-slider" class="range-input" min="0.10" max="0.90" step="0.05" value="0.50">
+            </div>
+            <div class="threshold-kpis threshold-kpis-wide">
+              <div class="mini-kpi">
+                <small>Precision / Recall</small>
+                <strong id="th-pr">--</strong>
+              </div>
+              <div class="mini-kpi">
+                <small>Flagged accounts</small>
+                <strong id="th-flagged">--</strong>
+              </div>
+              <div class="mini-kpi">
+                <small>Revenue caught</small>
+                <strong id="th-caught" class="text-low">--</strong>
+              </div>
+              <div class="mini-kpi">
+                <small>Revenue missed</small>
+                <strong id="th-missed" class="text-high">--</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="insights-grid grid-flush">
+            <div>
+              <p class="panel-sub curve-caption">ROC curve (dot = current cutoff)</p>
+              <svg id="roc-svg" class="chart-svg" viewBox="0 0 420 220" role="img" aria-label="ROC curve"></svg>
+            </div>
+            <div>
+              <p class="panel-sub curve-caption">Precision-recall curve (dot = current cutoff)</p>
+              <svg id="pr-svg" class="chart-svg" viewBox="0 0 420 220" role="img" aria-label="Precision recall curve"></svg>
+            </div>
+          </div>
+        </section>
+
+        <div class="insights-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Confusion matrix (at cutoff)</h2>
+                <p class="panel-sub" id="cm-sub">Actual vs. predicted classes on held-out accounts.</p>
+              </div>
+            </div>
+            <div class="cm-grid">
+              <div></div>
+              <div class="cm-axis">Pred: Lower risk</div>
+              <div class="cm-axis">Pred: Higher risk</div>
+              <div class="cm-axis">Actual: Lower</div>
+              <div class="cm-cell cm-good">
+                <strong id="cm-tn">--</strong>
+                <span>True negative</span>
+              </div>
+              <div class="cm-cell cm-bad">
+                <strong id="cm-fp">--</strong>
+                <span>False positive</span>
+              </div>
+              <div class="cm-axis">Actual: Higher</div>
+              <div class="cm-cell cm-bad">
+                <strong id="cm-fn">--</strong>
+                <span>False negative</span>
+              </div>
+              <div class="cm-cell cm-good">
+                <strong id="cm-tp">--</strong>
+                <span>True positive</span>
+              </div>
+            </div>
+            <div class="delta-line delta-spaced" id="th-false-alarm"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Global feature importance</h2>
+                <p class="panel-sub">Relative contribution across all 60 decision trees.</p>
+              </div>
+            </div>
+            <div class="imp-list" id="global-imp-list"></div>
+          </section>
+        </div>
+
+        <div class="insights-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Probability calibration</h2>
+                <p class="panel-sub">Predicted probability vs. observed churn rate (dashed line = ideal calibration).</p>
+              </div>
+            </div>
+            <svg id="cal-svg" class="chart-svg" viewBox="0 0 420 220" role="img" aria-label="Calibration curve"></svg>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">5-fold cross-validation stability</h2>
+                <p class="panel-sub" id="cv-sub">Consistency across 5 stratified splits of all 800 rows.</p>
+              </div>
+            </div>
+            <div class="cv-bar-list" id="cv-list"></div>
+          </section>
+        </div>
+
+        <div class="insights-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Churn rate by segment</h2>
+                <p class="panel-sub">Observed "Higher risk" rate across buckets in <code>data.json</code>.</p>
+              </div>
+              <div class="chip-row chip-row-inline" role="tablist" aria-label="Segment dimension">
+                <button type="button" class="chip active" data-seg="complaints">Complaints</button>
+                <button type="button" class="chip" data-seg="inactive">Inactive</button>
+                <button type="button" class="chip" data-seg="fee">Fee</button>
+                <button type="button" class="chip" data-seg="months">Tenure</button>
+              </div>
+            </div>
+            <div class="seg-list" id="seg-list"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Risk heatmap (complaints &times; inactive days)</h2>
+                <p class="panel-sub">Spot where combined friction and disengagement accelerate churn.</p>
+              </div>
+              <div class="chip-row chip-row-inline" role="group" aria-label="Heatmap mode">
+                <button type="button" class="chip active" data-hm="model">Model prob</button>
+                <button type="button" class="chip" data-hm="actual">Actual rate</button>
+              </div>
+            </div>
+            <div class="heatmap-wrap" id="heatmap-wrap"></div>
+          </section>
+        </div>
+
+        <section class="panel panel-spaced">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Dataset class balance</h2>
+              <p class="panel-sub" id="balance-sub">Distribution of labels in data.json.</p>
+            </div>
+          </div>
+          <div class="balance-bar">
+            <div class="balance-low bal-half" id="bal-low"></div>
+            <div class="balance-high bal-half" id="bal-high"></div>
+          </div>
+          <div class="balance-legend" id="bal-legend"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Feature summary statistics</h2>
+              <p class="panel-sub">Ranges observed across all training and test rows.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Feature</th>
+                  <th>Min</th>
+                  <th>Median</th>
+                  <th>Mean</th>
+                  <th>Max</th>
+                  <th>Allowed bounds</th>
+                </tr>
+              </thead>
+              <tbody id="stats-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel panel-top-spaced">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Retrain on your own CSV</h2>
+              <p class="panel-sub" id="retrain-status">Currently using the bundled synthetic dataset (backend/data.json). Upload 5 columns: <code>months,fee,complaints,inactive,label</code>.</p>
+            </div>
+            <div class="head-actions">
+              <button type="button" class="btn btn-sm" id="retrain-template">Training template</button>
+              <button type="button" class="btn btn-sm" id="retrain-reset" hidden>Restore default dataset</button>
+              <input type="file" id="retrain-file" accept=".csv,text/csv" hidden>
+              <button type="button" class="btn btn-primary btn-sm" id="retrain-browse">Upload training CSV</button>
+            </div>
+          </div>
+          <p class="panel-sub">Labels accepted: <code>Higher risk</code> / <code>Lower risk</code>, <code>1</code> / <code>0</code>, <code>yes</code> / <code>no</code>, or <code>churn</code> / <code>retained</code> (minimum 20 valid rows, both classes required).</p>
+        </section>
+      </section>
+
+      <footer class="site-footer" id="footer-root"></footer>
+    </main>
+  </div>
+  <div id="chrome-root"></div>
+  <script type="module" src="/static/dist/app.min.js"></script>
+</body>
+</html>
