@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ChurnGuard - Batch CSV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body data-page="batch">
+  <div class="app">
+    <aside class="sidebar" id="sidebar-root" aria-label="Primary navigation"></aside>
+    <main class="main">
+            <section class="view active" id="view-batch" aria-label="Batch CSV scoring">
+        <div class="page-head">
+          <div>
+            <h1>Batch CSV scoring</h1>
+            <p>Upload a CSV with 4 columns (<code>months,fee,complaints,inactive</code>) to score up to 500 customers at once.</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn" id="download-template">Download template</button>
+            <button type="button" class="btn" id="load-sample-batch">Load sample batch (12)</button>
+            <button type="button" class="btn btn-primary" id="export-batch" disabled>Export results CSV</button>
+          </div>
+        </div>
+
+        <div class="dropzone" id="dropzone">
+          <div>
+            <strong>Drop a CSV file here or choose from disk</strong>
+            <p>Header row is optional. Valid ranges: months 1-72, fee 10-150, complaints 0-6, inactive 0-60.</p>
+          </div>
+          <div>
+            <input type="file" id="csv-file" accept=".csv,text/csv" hidden>
+            <button type="button" class="btn btn-primary" id="browse-csv">Choose CSV file</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="batch-kpis">
+          <div class="kpi-card">
+            <div class="kpi-label">Accounts scored</div>
+            <div class="kpi-value" id="kpi-scored">0</div>
+            <div class="kpi-sub" id="kpi-invalid">No batch loaded</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Higher risk</div>
+            <div class="kpi-value text-high" id="kpi-higher">0</div>
+            <div class="kpi-sub" id="kpi-higher-pct">0% of scored accounts</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Avg churn probability</div>
+            <div class="kpi-value" id="kpi-avg">--</div>
+            <div class="kpi-sub">Mean across scored rows</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Monthly revenue at risk</div>
+            <div class="kpi-value" id="kpi-rev">$0</div>
+            <div class="kpi-sub">Sum of higher-risk fees</div>
+          </div>
+        </div>
+
+        <div class="panel panel-spaced" id="hist-panel" hidden>
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Churn probability distribution</h2>
+              <p class="panel-sub">Count of accounts in each 10% risk bucket (red = 50% and above).</p>
+            </div>
+          </div>
+          <svg id="hist-svg" class="chart-svg" viewBox="0 0 640 190" role="img" aria-label="Histogram of churn probabilities"></svg>
+        </div>
+
+        <div class="panel">
+          <div class="toolbar">
+            <div class="chip-row chip-row-inline" role="group" aria-label="Filter batch rows">
+              <button type="button" class="chip active" data-bfilter="all">All</button>
+              <button type="button" class="chip" data-bfilter="high">Higher risk</button>
+              <button type="button" class="chip" data-bfilter="low">Lower risk</button>
+            </div>
+            <input type="search" class="search-input" id="batch-search" placeholder="Filter by row #, fee, or label...">
+          </div>
+
+          <div class="table-wrap" id="batch-table-wrap" hidden>
+            <table>
+              <thead>
+                <tr>
+                  <th class="sortable" data-sort="id">Row</th>
+                  <th class="sortable" data-sort="months">Months</th>
+                  <th class="sortable" data-sort="fee">Fee</th>
+                  <th class="sortable" data-sort="complaints">Complaints</th>
+                  <th class="sortable" data-sort="inactive">Inactive</th>
+                  <th class="sortable" data-sort="probability">Probability</th>
+                  <th>Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="batch-tbody"></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="batch-empty">Load the sample batch or drop a CSV file to see scored results.</div>
+          <div class="alert-note" id="batch-errors" hidden></div>
+        </div>
+      </section>
+
+      <footer class="site-footer" id="footer-root"></footer>
+    </main>
+  </div>
+  <div id="chrome-root"></div>
+  <script type="module" src="/static/dist/app.min.js"></script>
+</body>
+</html>
