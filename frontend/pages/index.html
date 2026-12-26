@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ChurnGuard - Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body data-page="studio">
+  <div class="app">
+    <aside class="sidebar" id="sidebar-root" aria-label="Primary navigation"></aside>
+    <main class="main">
+            <section class="view active" id="view-studio" aria-label="Single account studio">
+        <div class="page-head">
+          <div>
+            <h1 id="headline">Estimate cancellation risk</h1>
+            <p>Inspect probability, feature impact, what-if sensitivity curves, and retention actions for an individual customer.</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn" id="pin-btn">Pin baseline</button>
+            <button type="button" class="btn btn-primary" id="save-btn">Save to watchlist</button>
+          </div>
+        </div>
+
+        <div class="studio-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Account inputs</h2>
+                <p class="panel-sub">Use presets, sliders, or exact whole numbers.</p>
+              </div>
+              <button type="button" class="btn btn-sm" id="reset-btn">Reset</button>
+            </div>
+
+            <div class="chip-row" role="group" aria-label="Sample presets">
+              <button type="button" class="chip" data-preset="loyal">Loyal account</button>
+              <button type="button" class="chip" data-preset="sample">Default</button>
+              <button type="button" class="chip" data-preset="borderline">Borderline</button>
+              <button type="button" class="chip" data-preset="atrisk">At-risk</button>
+              <button type="button" class="chip" data-preset="newfrustrated">New &amp; frustrated</button>
+            </div>
+
+            <form id="studio-form" novalidate>
+              <div class="field-list" id="field-list"></div>
+              <div class="form-footer">
+                <button type="submit" class="btn btn-primary" id="analyze-btn">Analyze account</button>
+                <label class="toggle-label">
+                  <input type="checkbox" id="live-toggle" checked>
+                  Live update
+                </label>
+              </div>
+            </form>
+          </section>
+
+          <div class="right-stack">
+            <section class="panel" aria-live="polite">
+              <div class="gauge-layout">
+                <div class="gauge-box">
+                  <svg viewBox="0 0 200 130" aria-hidden="true">
+                    <path d="M 22 108 A 78 78 0 0 1 178 108" fill="none" stroke="var(--track)" stroke-width="16" stroke-linecap="round"/>
+                    <path id="gauge-arc" class="gauge-arc-fill" d="M 22 108 A 78 78 0 0 1 178 108" fill="none" stroke="var(--accent)" stroke-width="16" stroke-linecap="round" stroke-dasharray="245.04" stroke-dashoffset="245.04"/>
+                  </svg>
+                  <div class="gauge-center">
+                    <div class="gauge-pct" id="gauge-pct">--</div>
+                    <div class="gauge-caption">churn probability</div>
+                  </div>
+                </div>
+                <div>
+                  <div class="verdict-row">
+                    <span class="pill pill-neutral" id="verdict-pill">Waiting</span>
+                    <span class="pill pill-neutral" id="band-pill">--</span>
+                  </div>
+                  <p class="verdict-summary" id="verdict-summary">Adjust account details to estimate cancellation risk from the local random forest model.</p>
+                  <div class="delta-line" id="baseline-delta">Baseline median probability: <strong>--</strong></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-title">Local feature impact</h2>
+                  <p class="panel-sub">Change in probability vs. replacing each feature with the training median.</p>
+                </div>
+              </div>
+              <div class="impact-list" id="impact-list"></div>
+            </section>
+
+            <section class="panel" id="compare-panel" hidden>
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-title">Scenario comparison (current vs. pinned)</h2>
+                  <p class="panel-sub" id="compare-sub">Pinned values compared to live inputs.</p>
+                </div>
+                <button type="button" class="btn btn-sm" id="unpin-btn">Clear pin</button>
+              </div>
+              <div class="compare-grid" id="compare-grid"></div>
+            </section>
+          </div>
+        </div>
+
+        <div class="bottom-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">What-if sensitivity curve</h2>
+                <p class="panel-sub">Click any point on the chart to jump that feature to the selected value.</p>
+              </div>
+              <div class="chip-row chip-row-inline" role="tablist" aria-label="Sensitivity feature">
+                <button type="button" class="chip active" data-curve="inactive">Inactive</button>
+                <button type="button" class="chip" data-curve="complaints">Complaints</button>
+                <button type="button" class="chip" data-curve="fee">Fee</button>
+                <button type="button" class="chip" data-curve="months">Months</button>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <svg id="sensitivity-svg" class="chart-svg" viewBox="0 0 640 220" role="img" aria-label="Sensitivity curve showing churn probability across feature range"></svg>
+              <div class="chart-tooltip" id="curve-tooltip"></div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Retention playbook</h2>
+                <p class="panel-sub">Rule-based next steps for this profile.</p>
+              </div>
+            </div>
+            <div class="rec-list" id="rec-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <footer class="site-footer" id="footer-root"></footer>
+    </main>
+  </div>
+  <div id="chrome-root"></div>
+  <script type="module" src="/static/dist/app.min.js"></script>
+</body>
+</html>
