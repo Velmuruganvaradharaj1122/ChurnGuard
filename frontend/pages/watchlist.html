@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ChurnGuard - Watchlist</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body data-page="watchlist">
+  <div class="app">
+    <aside class="sidebar" id="sidebar-root" aria-label="Primary navigation"></aside>
+    <main class="main">
+            <section class="view active" id="view-history" aria-label="Watchlist and history">
+        <div class="page-head">
+          <div>
+            <h1>Saved watchlist</h1>
+            <p>Accounts saved from Studio are stored locally in your browser. Track follow-up status or reload into Studio.</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn" id="export-history" disabled>Export CSV</button>
+            <button type="button" class="btn" id="clear-history" disabled>Clear all</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="toolbar">
+            <div class="chip-row chip-row-inline" role="group" aria-label="Filter watchlist">
+              <button type="button" class="chip active" data-hfilter="all">All</button>
+              <button type="button" class="chip" data-hfilter="high">Higher risk</button>
+              <button type="button" class="chip" data-hfilter="low">Lower risk</button>
+            </div>
+            <input type="search" class="search-input" id="history-search" placeholder="Search status or values...">
+          </div>
+          <div class="table-wrap" id="history-table-wrap" hidden>
+            <table>
+              <thead>
+                <tr>
+                  <th>Saved</th>
+                  <th>Months</th>
+                  <th>Fee</th>
+                  <th>Complaints</th>
+                  <th>Inactive</th>
+                  <th>Probability</th>
+                  <th>Status</th>
+                  <th>Follow-up</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody"></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="history-empty">No saved accounts yet. Open Studio and click "Save to watchlist" to track an account here.</div>
+        </div>
+      </section>
+
+      <footer class="site-footer" id="footer-root"></footer>
+    </main>
+  </div>
+  <div id="chrome-root"></div>
+  <script type="module" src="/static/dist/app.min.js"></script>
+</body>
+</html>
